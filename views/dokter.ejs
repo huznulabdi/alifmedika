@@ -1,0 +1,79 @@
+<%- include('partials/header') %>
+<div class="page-hero">
+  <div class="container page-hero-inner">
+    <div class="breadcrumb"><a href="/">Beranda</a><i class="fas fa-chevron-right"></i><span>Dokter</span></div>
+    <h1>Tim Dokter Kami</h1>
+    <p>Ditangani oleh dokter spesialis berpengalaman dan berdedikasi untuk kesehatan Anda.</p>
+  </div>
+</div>
+<section class="section">
+  <div class="container">
+    <div class="grid-4">
+      <% doctors.forEach((d, i) => { %>
+      <div class="doctor-card reveal" style="animation-delay:<%=i*0.08%>s">
+        <div class="doctor-img-wrap">
+          <i class="fas fa-user-md doctor-img-placeholder"></i>
+          <span class="doctor-specialty-tag"><%=d.specialty%></span>
+        </div>
+        <div class="doctor-info">
+          <h3><%=d.name%></h3>
+          <div class="exp"><i class="fas fa-briefcase-medical"></i> <%=d.experience%> tahun pengalaman</div>
+          <% if(d.education) { %><div style="font-size:.78rem;color:var(--clr-text-muted);margin-bottom:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><i class="fas fa-graduation-cap"></i> <%=d.education%></div><% } %>
+          <div style="display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.75rem;">
+            <% const docSchedules = schedules.filter(s=>s.doctor_id===d.id) %>
+            <% docSchedules.slice(0,3).forEach(s => { %>
+            <span class="doctor-schedule-pill"><i class="fas fa-clock"></i><%=s.day_of_week.slice(0,3)%></span>
+            <% }) %>
+          </div>
+          <a href="/daftar" class="btn btn-primary btn-sm" style="width:100%;justify-content:center;">Daftar</a>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-light">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">Jadwal Praktek</div>
+      <h2>Jadwal <span class="text-primary">Lengkap</span></h2>
+    </div>
+    <div class="table-wrap">
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Dokter</th><th>Spesialisasi</th><th>Hari</th><th>Jam Praktek</th><th>Ruang</th><th>Kuota</th><th>Aksi</th></tr></thead>
+          <tbody>
+          <% schedules.forEach(s => { %>
+          <tr>
+            <td><div style="font-weight:600;font-size:.88rem;"><%=s.doctor_name%></div></td>
+            <td><span class="badge-pill badge-primary" style="font-size:.72rem;"><%=s.specialty||''%></span></td>
+            <td style="font-weight:600;font-size:.88rem;"><%=s.day_of_week%></td>
+            <td style="font-size:.85rem;"><%=s.start_time.slice(0,5)%> – <%=s.end_time.slice(0,5)%></td>
+            <td style="font-size:.85rem;"><%=s.room%></td>
+            <td><span class="badge-pill badge-success" style="font-size:.72rem;"><%=s.quota%></span></td>
+            <td><a href="/daftar" class="btn btn-sm btn-primary">Daftar</a></td>
+          </tr>
+          <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container"><div class="cta-inner reveal">
+    <h2>Buat Janji Temu Sekarang</h2>
+    <p>Pilih dokter dan jadwal yang tersedia, daftar online hanya dalam beberapa menit.</p>
+    <div class="cta-actions">
+      <a href="/daftar" class="btn btn-white btn-lg"><i class="fas fa-calendar-plus"></i> Daftar Online</a>
+    </div>
+  </div></div>
+</section>
+
+<%- include('partials/footer') %>
+<style>
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+</style>

@@ -1,0 +1,71 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" style="background:linear-gradient(135deg,#E11D48,#BE123C);">A</div>
+        <div><div class="sidebar-name">Administrator</div><div class="sidebar-role">Admin</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Dashboard</div>
+      <a href="/admin/dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+      <div class="sidebar-section">Manajemen</div>
+      <a href="/admin/pasien"><i class="fas fa-users"></i> Data Pasien</a>
+      <a href="/admin/dokter"><i class="fas fa-user-md"></i> Data Dokter</a>
+      <a href="/admin/pendaftaran"><i class="fas fa-clipboard-list"></i> Pendaftaran</a>
+      <a href="/admin/antrian"><i class="fas fa-ticket-alt"></i> Antrian</a>
+      <div class="sidebar-section">Konten</div>
+      <a href="/admin/artikel" class="active"><i class="fas fa-newspaper"></i> Artikel</a>
+      <a href="/admin/testimoni"><i class="fas fa-star"></i> Testimoni</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <span class="dash-page-title">Manajemen Artikel</span>
+      <a href="/admin/artikel/tambah" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Tulis Artikel</a>
+    </div>
+    <div class="dash-content">
+      <div class="table-wrap">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Judul</th><th>Kategori</th><th>Penulis</th><th>Ditampilkan</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody>
+            <% articles.forEach(a => { %>
+            <tr>
+              <td>
+                <div style="font-weight:600;font-size:.88rem;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= a.title %></div>
+                <div style="font-size:.75rem;color:var(--clr-text-muted);"><%= a.views %> views</div>
+              </td>
+              <td><span class="badge-pill badge-primary" style="font-size:.72rem;"><%= a.category %></span></td>
+              <td style="font-size:.85rem;"><%= a.author_name %></td>
+              <td style="font-size:.82rem;"><%= a.published_at ? new Date(a.published_at).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : '-' %></td>
+              <td>
+                <span class="badge-pill badge-<%= a.status==='published'?'success':'warning' %>">
+                  <%= a.status==='published'?'Dipublish':'Draft' %>
+                </span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <a href="/admin/artikel/edit/<%= a.id %>" class="btn btn-sm btn-outline"><i class="fas fa-edit"></i></a>
+                  <a href="/artikel/<%= a.slug %>" target="_blank" class="btn btn-sm" style="background:var(--clr-bg);border:1px solid var(--clr-border);"><i class="fas fa-eye"></i></a>
+                  <form action="/admin/artikel/hapus/<%= a.id %>" method="POST" onsubmit="return confirm('Hapus artikel ini?')" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+            <% if(articles.length === 0) { %>
+            <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--clr-text-muted);">Belum ada artikel.</td></tr>
+            <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/footer') %>

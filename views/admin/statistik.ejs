@@ -1,0 +1,118 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" style="background:linear-gradient(135deg,#E11D48,#BE123C);">A</div>
+        <div><div class="sidebar-name">Administrator</div><div class="sidebar-role">Admin</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Dashboard</div>
+      <a href="/admin/dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+      <a href="/admin/statistik" class="active"><i class="fas fa-chart-bar"></i> Statistik</a>
+      <div class="sidebar-section">Manajemen</div>
+      <a href="/admin/pasien"><i class="fas fa-users"></i> Data Pasien</a>
+      <a href="/admin/dokter"><i class="fas fa-user-md"></i> Data Dokter</a>
+      <a href="/admin/pendaftaran"><i class="fas fa-clipboard-list"></i> Pendaftaran</a>
+      <a href="/admin/antrian"><i class="fas fa-ticket-alt"></i> Antrian</a>
+      <div class="sidebar-section">Konten</div>
+      <a href="/admin/artikel"><i class="fas fa-newspaper"></i> Artikel</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <span class="dash-page-title">Statistik & Laporan</span>
+    </div>
+    <div class="dash-content">
+      <!-- Daily 30 days -->
+      <div class="table-wrap" style="padding:1.5rem;margin-bottom:1.5rem;">
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.25rem;">Pendaftaran 30 Hari Terakhir</h3>
+        <canvas id="dailyChart30" height="80"></canvas>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+        <!-- Doctor stats -->
+        <div class="table-wrap" style="padding:1.5rem;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.25rem;">Pendaftaran per Dokter</h3>
+          <canvas id="doctorChart" height="200"></canvas>
+        </div>
+        <!-- Payment stats -->
+        <div class="table-wrap" style="padding:1.5rem;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.25rem;">Metode Pembayaran</h3>
+          <canvas id="paymentChart" height="200"></canvas>
+          <div style="margin-top:1.5rem;">
+            <% paymentStats.forEach(ps => { %>
+            <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--clr-border);font-size:.88rem;">
+              <span style="text-transform:capitalize;"><%= ps.payment_method %></span>
+              <strong><%= ps.cnt %> pendaftaran</strong>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Specialty stats table -->
+      <div class="table-wrap" style="margin-top:1.5rem;">
+        <div class="table-header"><h3>Statistik per Spesialisasi</h3></div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Spesialisasi</th><th>Total Kunjungan</th><th>Persentase</th></tr></thead>
+            <tbody>
+            <% const totalVisits = serviceStats.reduce((s,r)=>s+r.cnt,0) %>
+            <% serviceStats.forEach(s => { %>
+            <tr>
+              <td style="font-weight:600;"><%= s.specialty %></td>
+              <td><%= s.cnt %></td>
+              <td>
+                <div style="display:flex;align-items:center;gap:.75rem;">
+                  <div style="flex:1;height:8px;background:var(--clr-bg2);border-radius:4px;overflow:hidden;">
+                    <div style="height:100%;background:var(--clr-primary);border-radius:4px;width:<%= totalVisits > 0 ? Math.round(s.cnt/totalVisits*100) : 0 %>%;"></div>
+                  </div>
+                  <span style="font-size:.82rem;width:40px;text-align:right;"><%= totalVisits > 0 ? Math.round(s.cnt/totalVisits*100) : 0 %>%</span>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const dailyData = <%- JSON.stringify(dailyStats) %>;
+new Chart(document.getElementById('dailyChart30').getContext('2d'), {
+  type: 'bar',
+  data: {
+    labels: dailyData.map(d => new Date(d.d).toLocaleDateString('id-ID',{day:'numeric',month:'short'})),
+    datasets: [{ label:'Pendaftaran', data: dailyData.map(d=>d.cnt), backgroundColor:'rgba(108,60,225,.7)', borderRadius:6 }]
+  },
+  options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,grid:{color:'rgba(0,0,0,.06)'}},x:{grid:{display:false}}} }
+});
+
+const doctorData = <%- JSON.stringify(doctorStats) %>;
+new Chart(document.getElementById('doctorChart').getContext('2d'), {
+  type: 'horizontalBar' in Chart.defaults ? 'horizontalBar' : 'bar',
+  data: {
+    labels: doctorData.map(d=>d.name.split(',')[0]),
+    datasets: [{ data: doctorData.map(d=>d.cnt), backgroundColor:['#6C3CE1','#8B5CF6','#A78BFA','#C4B5FD','#DDD6FE'], borderRadius:4 }]
+  },
+  options: { indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,grid:{color:'rgba(0,0,0,.06)'}},y:{grid:{display:false}}} }
+});
+
+const payData = <%- JSON.stringify(paymentStats) %>;
+new Chart(document.getElementById('paymentChart').getContext('2d'), {
+  type: 'doughnut',
+  data: {
+    labels: payData.map(p=>p.payment_method.toUpperCase()),
+    datasets: [{ data: payData.map(p=>p.cnt), backgroundColor:['#6C3CE1','#06D6A0','#F59E0B'], borderWidth:0 }]
+  },
+  options: { responsive:true, cutout:'65%', plugins:{legend:{position:'bottom',labels:{padding:16,font:{size:12}}}} }
+});
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,143 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+        <div><div class="sidebar-name"><%= user.name.split(' ')[0] %></div><div class="sidebar-role">Pasien</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Menu Utama</div>
+      <a href="/user/dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+      <a href="/daftar"><i class="fas fa-calendar-plus"></i> Daftar Online</a>
+      <a href="/user/antrian" class="active"><i class="fas fa-ticket-alt"></i> Status Antrian</a>
+      <a href="/user/riwayat"><i class="fas fa-history"></i> Riwayat Kunjungan</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/user/profil"><i class="fas fa-user-edit"></i> Edit Profil</a>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <span class="dash-page-title">Status Antrian</span>
+      <div style="display:flex;gap:.5rem;align-items:center;">
+        <span id="liveIndicator" style="display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--clr-success);">
+          <span style="width:8px;height:8px;background:var(--clr-success);border-radius:50%;animation:pulse-dot 1.5s infinite;"></span>
+          Live Update
+        </span>
+      </div>
+    </div>
+    <div class="dash-content">
+      <% if(queues.length === 0) { %>
+      <div style="background:#fff;border-radius:var(--radius-lg);border:1px solid var(--clr-border);padding:4rem;text-align:center;color:var(--clr-text-muted);">
+        <i class="fas fa-ticket-alt" style="font-size:3rem;opacity:.2;display:block;margin-bottom:1rem;"></i>
+        <h3 style="color:var(--clr-text);margin-bottom:.5rem;">Tidak Ada Antrian Aktif</h3>
+        <p>Anda tidak memiliki antrian yang aktif hari ini atau ke depan.</p>
+        <a href="/daftar" class="btn btn-primary" style="margin-top:1.5rem;"><i class="fas fa-calendar-plus"></i> Daftar Sekarang</a>
+      </div>
+      <% } else { %>
+      <div id="queueCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.5rem;">
+        <% queues.forEach(q => { %>
+        <div class="queue-card-big" data-queue-id="<%= q.id %>" style="background:#fff;border-radius:var(--radius-lg);border:2px solid var(--clr-border);overflow:hidden;transition:var(--transition);">
+          <!-- Header -->
+          <div style="background:linear-gradient(135deg,var(--clr-primary),var(--clr-primary-light));padding:1.5rem;text-align:center;color:#fff;">
+            <div style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.8;margin-bottom:.5rem;">Nomor Antrian Anda</div>
+            <div style="font-size:4rem;font-weight:900;line-height:1;font-family:var(--font-display);">#<%= q.queue_number %></div>
+            <div style="margin-top:.75rem;">
+              <% const qColors={waiting:'rgba(245,158,11,.9)',called:'rgba(59,130,246,.9)',in_progress:'rgba(108,60,225,.9)',done:'rgba(16,185,129,.9)',skip:'rgba(100,100,100,.7)'} %>
+              <% const qLabels={waiting:'Menunggu',called:'Dipanggil!',in_progress:'Sedang Diperiksa',done:'Selesai',skip:'Dilewati'} %>
+              <span data-status style="display:inline-block;padding:.35rem 1.1rem;border-radius:var(--radius-full);background:<%= qColors[q.status]||'rgba(100,100,100,.5)' %>;font-size:.82rem;font-weight:700;"><%= qLabels[q.status]||q.status %></span>
+            </div>
+          </div>
+          <!-- Info -->
+          <div style="padding:1.5rem;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem;">
+              <div>
+                <div style="font-size:.72rem;color:var(--clr-text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.2rem;">Dokter</div>
+                <div style="font-weight:600;font-size:.88rem;"><%= q.doctor_name.split(',')[0] %></div>
+              </div>
+              <div>
+                <div style="font-size:.72rem;color:var(--clr-text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.2rem;">Ruang</div>
+                <div style="font-weight:600;font-size:.88rem;"><%= q.room %></div>
+              </div>
+              <div>
+                <div style="font-size:.72rem;color:var(--clr-text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.2rem;">Tanggal</div>
+                <div style="font-weight:600;font-size:.88rem;"><%= new Date(q.queue_date).toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short'}) %></div>
+              </div>
+              <div>
+                <div style="font-size:.72rem;color:var(--clr-text-muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.2rem;">Pembayaran</div>
+                <div style="font-weight:600;font-size:.88rem;text-transform:uppercase;"><%= q.payment_method||'Umum' %></div>
+              </div>
+            </div>
+            <% if(q.status==='called') { %>
+            <div style="background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.2);border-radius:var(--radius-sm);padding:1rem;text-align:center;animation:pulse-border 1.5s infinite;">
+              <i class="fas fa-bullhorn" style="color:var(--clr-info);font-size:1.25rem;margin-bottom:.5rem;"></i>
+              <div style="font-weight:700;color:var(--clr-info);">Giliran Anda! Segera ke <%= q.room %></div>
+            </div>
+            <% } %>
+            <% if(q.status==='done') { %>
+            <div style="background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);border-radius:var(--radius-sm);padding:1rem;text-align:center;">
+              <i class="fas fa-check-circle" style="color:var(--clr-success);font-size:1.25rem;margin-bottom:.5rem;"></i>
+              <div style="font-weight:700;color:var(--clr-success);">Kunjungan Selesai</div>
+            </div>
+            <% } %>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+      <% } %>
+
+      <!-- Guide -->
+      <div style="margin-top:2rem;background:var(--clr-bg);border-radius:var(--radius-lg);padding:1.5rem;">
+        <h4 style="margin-bottom:1rem;font-size:.95rem;"><i class="fas fa-info-circle" style="color:var(--clr-primary);"></i> Status Antrian</h4>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+          <% const statuses=[{c:'warning',l:'Menunggu'},{c:'info',l:'Dipanggil'},{c:'primary',l:'Diperiksa'},{c:'success',l:'Selesai'}] %>
+          <% statuses.forEach(s => { %>
+          <span class="badge-pill badge-<%=s.c%>"><%=s.l%></span>
+          <% }) %>
+        </div>
+        <p style="margin-top:1rem;font-size:.82rem;">Halaman ini memperbarui status antrian secara otomatis setiap 30 detik. Pastikan Anda hadir di klinik sebelum nomor antrian dipanggil.</p>
+      </div>
+    </div>
+  </main>
+</div>
+<style>
+@keyframes pulse-border{0%,100%{box-shadow:0 0 0 0 rgba(59,130,246,.3)}50%{box-shadow:0 0 0 8px rgba(59,130,246,0)}}
+</style>
+<script>
+// Auto-refresh every 30s
+let refreshTimer = setInterval(async () => {
+  try {
+    const res = await fetch('/api/queue-status');
+    const queues = await res.json();
+    // Update status badges dynamically
+    queues.forEach(q => {
+      const card = document.querySelector(`[data-queue-id="${q.id}"]`);
+      if (!card) return;
+      const badge = card.querySelector('[data-status]');
+      const labels = {waiting:'Menunggu',called:'Dipanggil!',in_progress:'Sedang Diperiksa',done:'Selesai',skip:'Dilewati'};
+      const colors = {waiting:'rgba(245,158,11,.9)',called:'rgba(59,130,246,.9)',in_progress:'rgba(108,60,225,.9)',done:'rgba(16,185,129,.9)',skip:'rgba(100,100,100,.7)'};
+      if (badge) {
+        if (q.status === 'called' && badge.textContent !== 'Dipanggil!') {
+          badge.textContent = labels[q.status];
+          badge.style.background = colors[q.status];
+          // Browser notification
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('Giliran Anda!', { body: 'Segera menuju ke ruang pemeriksaan.' });
+          }
+        } else {
+          badge.textContent = labels[q.status] || q.status;
+          badge.style.background = colors[q.status] || 'rgba(100,100,100,.5)';
+        }
+      }
+    });
+  } catch(e) { console.log('Polling error:', e); }
+}, 30000);
+
+// Request notification permission
+if ('Notification' in window && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+</script>
+<%- include('../partials/footer') %>

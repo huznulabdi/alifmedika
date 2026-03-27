@@ -1,0 +1,213 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <!-- Admin Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" style="background:linear-gradient(135deg,#E11D48,#BE123C);">A</div>
+        <div><div class="sidebar-name">Administrator</div><div class="sidebar-role">Admin</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Dashboard</div>
+      <a href="/admin/dashboard" class="active"><i class="fas fa-th-large"></i> Dashboard</a>
+      <a href="/admin/statistik"><i class="fas fa-chart-bar"></i> Statistik</a>
+      <div class="sidebar-section">Manajemen</div>
+      <a href="/admin/pasien"><i class="fas fa-users"></i> Data Pasien</a>
+      <a href="/admin/dokter"><i class="fas fa-user-md"></i> Data Dokter</a>
+      <a href="/admin/pendaftaran"><i class="fas fa-clipboard-list"></i> Pendaftaran</a>
+      <a href="/admin/antrian"><i class="fas fa-ticket-alt"></i> Antrian Hari Ini</a>
+      <div class="sidebar-section">Konten</div>
+      <a href="/admin/artikel"><i class="fas fa-newspaper"></i> Artikel</a>
+      <a href="/admin/testimoni"><i class="fas fa-star"></i> Testimoni</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <button id="sidebarToggle" style="display:none;background:none;border:1px solid var(--clr-border);border-radius:var(--radius-sm);padding:.4rem .75rem;cursor:pointer;"><i class="fas fa-bars"></i></button>
+        <span class="dash-page-title">Dashboard Admin</span>
+      </div>
+      <div style="font-size:.82rem;color:var(--clr-text-muted);">
+        <i class="fas fa-calendar"></i>
+        <span id="curDate"></span>
+      </div>
+    </div>
+    <div class="dash-content">
+
+      <!-- Stat Cards -->
+      <div class="stats-cards">
+        <div class="stat-card">
+          <div class="stat-card-info"><h3><%= patientCount %></h3><p>Total Pasien</p></div>
+          <div class="stat-card-icon purple"><i class="fas fa-users"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-info"><h3><%= todayQueue %></h3><p>Antrian Hari Ini</p></div>
+          <div class="stat-card-icon blue"><i class="fas fa-ticket-alt"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-info"><h3><%= monthReg %></h3><p>Pendaftaran Bulan Ini</p></div>
+          <div class="stat-card-icon orange"><i class="fas fa-calendar-check"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-info"><h3><%= doctorCount %></h3><p>Dokter Aktif</p></div>
+          <div class="stat-card-icon green"><i class="fas fa-user-md"></i></div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div style="display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;margin-bottom:1.5rem;">
+        <div class="table-wrap" style="padding:1.5rem;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.25rem;">Pendaftaran 7 Hari Terakhir</h3>
+          <canvas id="dailyChart" height="100"></canvas>
+        </div>
+        <div class="table-wrap" style="padding:1.5rem;">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.25rem;">Antrian Hari Ini</h3>
+          <% const waiting = todayQueues.filter(q=>q.status==='waiting').length %>
+          <% const called  = todayQueues.filter(q=>q.status==='called'||q.status==='in_progress').length %>
+          <% const done    = todayQueues.filter(q=>q.status==='done').length %>
+          <canvas id="queueDonut" height="160"></canvas>
+          <div style="display:flex;flex-direction:column;gap:.5rem;margin-top:1rem;font-size:.82rem;">
+            <div style="display:flex;justify-content:space-between;"><span style="display:flex;align-items:center;gap:.5rem;"><span style="width:10px;height:10px;background:#F59E0B;border-radius:50%;"></span>Menunggu</span><strong><%= waiting %></strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="display:flex;align-items:center;gap:.5rem;"><span style="width:10px;height:10px;background:var(--clr-info);border-radius:50%;"></span>Dipanggil</span><strong><%= called %></strong></div>
+            <div style="display:flex;justify-content:space-between;"><span style="display:flex;align-items:center;gap:.5rem;"><span style="width:10px;height:10px;background:var(--clr-success);border-radius:50%;"></span>Selesai</span><strong><%= done %></strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Queue Board -->
+      <div class="table-wrap" style="margin-bottom:1.5rem;">
+        <div class="table-header">
+          <h3>Antrian Hari Ini — <a href="/admin/antrian" style="color:var(--clr-primary);font-size:.85rem;">Kelola Antrian <i class="fas fa-arrow-right"></i></a></h3>
+          <button onclick="location.reload()" class="btn btn-sm btn-outline"><i class="fas fa-sync"></i> Refresh</button>
+        </div>
+        <% if(todayQueues.length === 0) { %>
+        <div style="padding:2rem;text-align:center;color:var(--clr-text-muted);">Belum ada antrian hari ini.</div>
+        <% } else { %>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>No.</th><th>Pasien</th><th>Dokter / Ruang</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody>
+            <% todayQueues.slice(0,10).forEach(q => { %>
+            <tr>
+              <td><span style="font-size:1.2rem;font-weight:800;color:var(--clr-primary);">#<%= q.queue_number %></span></td>
+              <td>
+                <div style="font-weight:600;font-size:.88rem;"><%= q.patient_name %></div>
+                <div style="font-size:.75rem;color:var(--clr-text-muted);"><%= q.phone %></div>
+              </td>
+              <td>
+                <div style="font-size:.85rem;font-weight:600;"><%= q.doctor_name.split(',')[0] %></div>
+                <div style="font-size:.75rem;color:var(--clr-text-muted);"><%= q.room %></div>
+              </td>
+              <td>
+                <% const sm={waiting:'warning',called:'info',in_progress:'primary',done:'success',skip:'danger'} %>
+                <% const sl={waiting:'Menunggu',called:'Dipanggil',in_progress:'Diperiksa',done:'Selesai',skip:'Skip'} %>
+                <span class="badge-pill badge-<%= sm[q.status]||'info' %>"><%= sl[q.status]||q.status %></span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <% if(q.status==='waiting') { %>
+                  <button class="btn btn-sm btn-primary" data-queue-action="called" data-queue-id="<%= q.id %>"><i class="fas fa-bullhorn"></i> Panggil</button>
+                  <% } else if(q.status==='called'||q.status==='in_progress') { %>
+                  <button class="btn btn-sm btn-success" data-queue-action="done" data-queue-id="<%= q.id %>"><i class="fas fa-check"></i> Selesai</button>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <% } %>
+      </div>
+
+      <!-- Recent Registrations -->
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3>Pendaftaran Terbaru</h3>
+          <a href="/admin/pendaftaran" class="btn btn-sm btn-outline">Semua</a>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Pasien</th><th>Dokter</th><th>Tgl Kunjungan</th><th>Antrian</th><th>Status</th></tr></thead>
+            <tbody>
+            <% recentReg.forEach(r => { %>
+            <tr>
+              <td style="font-weight:600;font-size:.88rem;"><%= r.patient_name %></td>
+              <td style="font-size:.85rem;"><%= r.doctor_name.split(',')[0] %></td>
+              <td style="font-size:.82rem;"><%= new Date(r.reg_date).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) %></td>
+              <td><% if(r.queue_number){%><span style="font-weight:700;color:var(--clr-primary);">#<%=r.queue_number%></span><%}else{%>-<%}%></td>
+              <td>
+                <% const sm2={pending:'warning',confirmed:'info',in_progress:'primary',done:'success',cancelled:'danger'} %>
+                <% const sl2={pending:'Pending',confirmed:'Konfirmasi',in_progress:'Proses',done:'Selesai',cancelled:'Batal'} %>
+                <span class="badge-pill badge-<%= sm2[r.status]||'info' %>"><%= sl2[r.status]||r.status %></span>
+              </td>
+            </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+// Current date
+document.getElementById('curDate').textContent = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+// Daily chart
+const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+const dailyData = <%- JSON.stringify(dailyStats) %>;
+new Chart(dailyCtx, {
+  type: 'line',
+  data: {
+    labels: dailyData.map(d => new Date(d.d).toLocaleDateString('id-ID',{day:'numeric',month:'short'})),
+    datasets: [{
+      label: 'Pendaftaran',
+      data: dailyData.map(d => d.cnt),
+      borderColor: '#6C3CE1',
+      backgroundColor: 'rgba(108,60,225,.1)',
+      borderWidth: 2.5,
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#6C3CE1',
+      pointRadius: 4
+    }]
+  },
+  options: { responsive:true, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, grid:{ color:'rgba(0,0,0,.06)' } }, x:{ grid:{ display:false } } } }
+});
+
+// Donut chart
+const qCtx = document.getElementById('queueDonut').getContext('2d');
+new Chart(qCtx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Menunggu','Dipanggil','Selesai'],
+    datasets: [{ data: [<%= waiting %>,<%= called %>,<%= done %>], backgroundColor: ['#F59E0B','#3B82F6','#10B981'], borderWidth: 0, hoverOffset: 4 }]
+  },
+  options: { responsive:true, cutout:'70%', plugins:{ legend:{ display:false } } }
+});
+
+// Mobile sidebar
+document.getElementById('sidebarToggle')?.addEventListener('click', () => {
+  document.querySelector('.sidebar').classList.toggle('open');
+});
+window.addEventListener('resize', () => {
+  if(window.innerWidth > 1024) document.getElementById('sidebarToggle').style.display = 'none';
+  else document.getElementById('sidebarToggle').style.display = 'flex';
+});
+if(window.innerWidth <= 1024) document.getElementById('sidebarToggle').style.display = 'flex';
+</script>
+
+<style>
+@media(max-width:1024px){.dash-main{margin-left:0!important;}}
+@media(max-width:768px){.dash-wrap>main>.dash-content>div:nth-child(2){grid-template-columns:1fr!important;}}
+</style>
+
+<%- include('../partials/footer') %>

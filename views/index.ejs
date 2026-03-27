@@ -1,0 +1,274 @@
+<%- include('partials/header') %>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero">
+  <div class="hero-particles"></div>
+  <div class="hero-grid"></div>
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-content reveal">
+        <div class="hero-badge"><i class="fas fa-shield-alt"></i> Klinik Terakreditasi Nasional</div>
+        <h1 class="hero-title font-display">
+          Kesehatan <span class="highlight">Terbaik</span><br>Untuk Keluarga<br>Anda
+        </h1>
+        <p class="hero-desc">Layanan kesehatan profesional dengan dokter spesialis berpengalaman, fasilitas memadai dengan nuansa Kekeluargaan.</p>
+        <div class="hero-actions">
+          <a href="https://wa.me/6282191290092" class="btn btn-accent btn-lg"><i class="fas fa-calendar-plus"></i> Daftar Online Sekarang</a>
+          <a href="/dokter" class="btn btn-outline-white btn-lg"><i class="fas fa-user-md"></i> Lihat Dokter</a>
+        </div>
+        
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card-wrap">
+          <div class="hero-main-card">
+            <div style="text-align:center;padding:2rem 0;">
+              <div style="width:100px;height:100px;background:rgba(255,255,255,.15);border-radius:50%;margin:0 auto 1.5rem;display:flex;align-items:center;justify-content:center;font-size:3rem;">
+                <i class="fas fa-heartbeat" style="color:#06D6A0;animation:pulse-dot 1.5s infinite;"></i>
+              </div>
+              <p style="color:rgba(255,255,255,.8);font-size:.95rem;">Melayani Setulus Hati</p>
+              <p style="color:rgba(255,255,255,.5);font-size:.8rem;margin-top:.5rem;">Klinik Kesehatan Keluarga Anda</p>
+            </div>
+          </div>
+          <div class="hero-mini-card hero-mini-card-1">
+            <div class="mini-card-icon green"><i class="fas fa-check-circle"></i></div>
+            <div><div class="mini-card-title">Terakreditasi</div><div class="mini-card-sub">Paripurna</div></div>
+          </div>
+          <div class="hero-mini-card hero-mini-card-2">
+            <div class="mini-card-icon purple"><i class="fas fa-star"></i></div>
+            <div><div class="mini-card-title">Rating 4.9/5</div><div class="mini-card-sub">Dari 1.200+ ulasan</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ STATS ═══════════ -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="grid-4">
+      <div class="stat-item reveal">
+        <span class="stat-num" data-count="4000" data-suffix="+">0</span>
+        <span class="stat-label">Pasien Terlayani di 2025</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num" data-count="6" data-suffix="+">0</span>
+        <span class="stat-label">Dokter Spesialis</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num" data-count="3" data-suffix="+">0</span>
+        <span class="stat-label">Poli Layanan</span>
+      </div>
+      <div class="stat-item reveal">
+        <span class="stat-num" data-count="7" data-suffix=" Thn">0</span>
+        <span class="stat-label">Pengalaman</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SERVICES ═══════════ -->
+<section class="section bg-light">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">Layanan Kami</div>
+      <h2>Layanan Medis <span class="text-primary">Lengkap</span></h2>
+      <p>Kami menyediakan berbagai layanan kesehatan komprehensif untuk memenuhi kebutuhan medis seluruh keluarga Anda.</p>
+    </div>
+    <div class="services-grid">
+      <% services.forEach((s, i) => { %>
+      <div class="service-card reveal" style="animation-delay:<%=i*0.08%>s">
+        <div class="service-icon"><i class="<%=s.icon%>"></i></div>
+        <h3><%=s.name%></h3>
+        <p><%=s.description%></p>
+        <% if(s.price_min > 0) { %>
+        <div class="service-price">Mulai Rp <%= parseInt(s.price_min).toLocaleString('id') %></div>
+        <% } %>
+      </div>
+      <% }) %>
+    </div>
+    <div class="text-center mt-4">
+      <a href="/layanan" class="btn btn-outline">Lihat Semua Layanan <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="grid-2" style="align-items:center;gap:4rem;">
+      <div class="reveal">
+        <div class="badge">Tentang Kami</div>
+        <h2 style="margin-top:.75rem;">Mengapa Memilih <span class="text-primary">Klinik Utama Alif Medika?</span></h2>
+        <p style="margin-top:1rem;">Sejak 2019, kami berkomitmen memberikan layanan kesehatan berkualitas tinggi dengan pendekatan yang hangat dan profesional.</p>
+        <div style="margin-top:2rem;display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;">
+          <% const features = [
+            {icon:'fas fa-user-md', title:'Dokter Berpengalaman', desc:'Tim dokter spesialis dengan pengalaman puluhan tahun'},
+            {icon:'fas fa-hospital', title:'Fasilitas Memadai', desc:'Peralatan medis terkini dan ruang yang nyaman'},
+            {icon:'fas fa-mobile-alt', title:'Antrian Digital', desc:'Sistem antrian yang mudah dan efisien'},
+            {icon:'fas fa-shield-alt', title:'Terakreditasi', desc:'Akreditasi nasional dengan standar mutu tertinggi'}
+          ] %>
+          <% features.forEach(f => { %>
+          <div style="display:flex;gap:1rem;align-items:flex-start;">
+            <div style="width:42px;height:42px;background:rgba(108,60,225,.1);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--clr-primary);">
+              <i class="<%=f.icon%>"></i>
+            </div>
+            <div>
+              <div style="font-weight:700;font-size:.9rem;color:var(--clr-text);margin-bottom:.25rem;"><%=f.title%></div>
+              <div style="font-size:.82rem;color:var(--clr-text-muted);"><%=f.desc%></div>
+            </div>
+          </div>
+          <% }) %>
+        </div>
+        <a href="/kontak" class="btn btn-primary mt-3">Hubungi Kami <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="reveal" style="background:linear-gradient(135deg,var(--clr-bg2),rgba(108,60,225,.08));border-radius:var(--radius-xl);padding:3rem;text-align:center;">
+        <i class="fas fa-hospital" style="font-size:6rem;color:var(--clr-primary);opacity:.3;margin-bottom:1.5rem;display:block;"></i>
+        <h3 style="color:var(--clr-text);margin-bottom:.5rem;">Klinik Utama Alif Medika</h3>
+        <p>Jl. Lagaligo, Bone Tua, Masamba</p>
+        <div style="display:flex;gap:1rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap;">
+          <span class="badge-pill badge-primary"><i class="fas fa-check"></i> BPJS Accepted</span>
+          <span class="badge-pill badge-success"><i class="fas fa-check"></i> 24/7 Emergency</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ DOCTORS ═══════════ -->
+<section class="section bg-light">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">Tim Medis</div>
+      <h2>Dokter <span class="text-primary">Berpengalaman</span></h2>
+      <p>Ditangani oleh dokter-dokter terbaik dengan spesialisasi yang beragam untuk memenuhi kebutuhan kesehatan Anda.</p>
+    </div>
+    <div class="grid-4">
+      <% doctors.forEach((d, i) => { %>
+      <div class="doctor-card reveal" style="animation-delay:<%=i*0.1%>s">
+        <div class="doctor-img-wrap">
+          <i class="fas fa-user-md doctor-img-placeholder"></i>
+          <span class="doctor-specialty-tag"><%=d.specialty%></span>
+        </div>
+        <div class="doctor-info">
+          <h3><%=d.name%></h3>
+          <div class="exp"><i class="fas fa-briefcase-medical"></i> <%=d.experience%> tahun pengalaman</div>
+          <a href="/dokter" class="btn btn-outline btn-sm">Lihat Jadwal</a>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <div class="text-center mt-4">
+      <a href="/dokter" class="btn btn-outline">Semua Dokter <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ HOW IT WORKS ═══════════ 
+<section class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">Cara Daftar</div>
+      <h2>Mudah & <span class="text-primary">Cepat</span></h2>
+    </div>
+    <div class="grid-4 reveal">
+      <% const steps = [
+        {num:'01',icon:'fas fa-user-plus',title:'Buat Akun',desc:'Daftar akun pasien baru dengan email dan data pribadi Anda.'},
+        {num:'02',icon:'fas fa-calendar-alt',title:'Pilih Dokter & Jadwal',desc:'Pilih dokter spesialis dan jadwal praktek yang sesuai.'},
+        {num:'03',icon:'fas fa-clipboard-check',title:'Konfirmasi',desc:'Isi form keluhan dan data pendaftaran, lalu submit.'},
+        {num:'04',icon:'fas fa-ticket-alt',title:'Nomor Antrian',desc:'Dapatkan nomor antrian digital dan pantau status dari aplikasi.'}
+      ] %>
+      <% steps.forEach((s,i) => { %>
+      <div style="text-align:center;padding:1.5rem;">
+        <div style="position:relative;display:inline-block;margin-bottom:1.5rem;">
+          <div style="width:72px;height:72px;background:linear-gradient(135deg,var(--clr-primary),var(--clr-primary-light));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:#fff;margin:0 auto;">
+            <i class="<%=s.icon%>"></i>
+          </div>
+          <span style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;background:var(--clr-accent);border-radius:50%;font-size:.7rem;font-weight:800;color:var(--clr-text);display:flex;align-items:center;justify-content:center;"><%=s.num%></span>
+        </div>
+        <h3 style="font-size:1rem;margin-bottom:.5rem;"><%=s.title%></h3>
+        <p style="font-size:.85rem;"><%=s.desc%></p>
+      </div>
+      <% }) %>
+    </div>
+    <div class="text-center mt-2">
+      <a href="/daftar" class="btn btn-primary btn-lg">Daftar Sekarang <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>-->
+
+<!-- ═══════════ TESTIMONIALS ═══════════ -->
+<section class="section bg-light">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">Testimoni</div>
+      <h2>Kata Pasien <span class="text-primary">Kami</span></h2>
+    </div>
+    <div class="grid-3">
+      <% testimonials.forEach((t, i) => { %>
+      <div class="testimonial-card reveal" style="animation-delay:<%=i*0.1%>s">
+        <div class="stars">
+          <% for(let j=0;j<t.rating;j++) { %><i class="fas fa-star"></i><% } %>
+        </div>
+        <p class="testimonial-text">"<%=t.message%>"</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><%=t.name.charAt(0).toUpperCase()%></div>
+          <div>
+            <div class="author-name"><%=t.name%></div>
+            <div class="author-role">Pasien</div>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ ARTICLES ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">Edukasi Kesehatan</div>
+      <h2>Artikel <span class="text-primary">Terbaru</span></h2>
+    </div>
+    <div class="grid-3">
+      <% articles.forEach((a, i) => { %>
+      <div class="article-card reveal" style="animation-delay:<%=i*0.1%>s">
+        <div class="article-img"><i class="fas fa-newspaper article-img-ph"></i></div>
+        <div class="article-body">
+          <div class="article-cat"><%=a.category%></div>
+          <div class="article-title"><a href="/artikel/<%=a.slug%>"><%=a.title%></a></div>
+          <p style="font-size:.85rem;margin-bottom:1rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;"><%=a.excerpt%></p>
+          <div class="article-meta">
+            <span><i class="fas fa-user"></i> <%=a.author_name%></span>
+            <span><i class="fas fa-eye"></i> <%=a.views%></span>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <div class="text-center mt-4">
+      <a href="/artikel" class="btn btn-outline">Semua Artikel <i class="fas fa-arrow-right"></i></a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CTA ═══════════ -->
+<section class="cta-section">
+  <div class="container">
+    <div class="cta-inner reveal">
+      <h2>Siap Menjaga Kesehatan Anda?</h2>
+      <p>Daftar sekarang Melalui Mobile JKN atau WA yang tertera!</p>
+      <div class="cta-actions">
+       <a href="https://wa.me/6282191290092" class="btn btn-outline-white btn-lg"><i class="fas fa-phone-alt"></i> Hubungi Kami</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
+
+<style>
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+</style>

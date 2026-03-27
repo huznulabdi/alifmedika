@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" style="background:linear-gradient(135deg,#E11D48,#BE123C);">A</div>
+        <div><div class="sidebar-name">Administrator</div><div class="sidebar-role">Admin</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Dashboard</div>
+      <a href="/admin/dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+      <a href="/admin/statistik"><i class="fas fa-chart-bar"></i> Statistik</a>
+      <div class="sidebar-section">Manajemen</div>
+      <a href="/admin/pasien"><i class="fas fa-users"></i> Data Pasien</a>
+      <a href="/admin/dokter" class="active"><i class="fas fa-user-md"></i> Data Dokter</a>
+      <a href="/admin/pendaftaran"><i class="fas fa-clipboard-list"></i> Pendaftaran</a>
+      <a href="/admin/antrian"><i class="fas fa-ticket-alt"></i> Antrian Hari Ini</a>
+      <div class="sidebar-section">Konten</div>
+      <a href="/admin/artikel"><i class="fas fa-newspaper"></i> Artikel</a>
+      <a href="/admin/testimoni"><i class="fas fa-star"></i> Testimoni</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <span class="dash-page-title">Data Dokter</span>
+      <a href="/admin/dokter/tambah" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Tambah Dokter</a>
+    </div>
+    <div class="dash-content">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.5rem;">
+        <% doctors.forEach(d => { %>
+        <div class="card" style="border:1px solid var(--clr-border);">
+          <div style="background:linear-gradient(135deg,var(--clr-bg2),rgba(108,60,225,.08));height:120px;display:flex;align-items:center;justify-content:center;font-size:3rem;color:var(--clr-primary);opacity:.4;">
+            <i class="fas fa-user-md"></i>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.75rem;">
+              <div>
+                <h3 style="font-size:.95rem;margin-bottom:.25rem;"><%= d.name %></h3>
+                <span class="badge-pill badge-primary" style="font-size:.72rem;"><%= d.specialty %></span>
+              </div>
+              <span class="badge-pill badge-<%= d.is_active?'success':'danger' %>" style="font-size:.72rem;"><%= d.is_active?'Aktif':'Nonaktif' %></span>
+            </div>
+            <div style="font-size:.82rem;color:var(--clr-text-muted);margin-bottom:.5rem;"><i class="fas fa-briefcase-medical" style="width:14px;"></i> <%= d.experience %> tahun pengalaman</div>
+            <% if(d.email) { %><div style="font-size:.82rem;color:var(--clr-text-muted);margin-bottom:.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><i class="fas fa-envelope" style="width:14px;"></i> <%= d.email %></div><% } %>
+            <div class="divider"></div>
+            <div class="table-actions">
+              <a href="/admin/dokter/edit/<%= d.id %>" class="btn btn-sm btn-outline"><i class="fas fa-edit"></i> Edit</a>
+              <a href="/admin/dokter/edit/<%= d.id %>" class="btn btn-sm" style="background:var(--clr-bg);border:1px solid var(--clr-border);"><i class="fas fa-calendar-alt"></i> Jadwal</a>
+            </div>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/footer') %>

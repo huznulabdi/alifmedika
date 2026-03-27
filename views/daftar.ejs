@@ -1,0 +1,139 @@
+<%- include('partials/header') %>
+
+<div class="page-hero">
+  <div class="container page-hero-inner">
+    <div class="breadcrumb"><a href="/">Beranda</a><i class="fas fa-chevron-right"></i><span>Daftar Online</span></div>
+    <h1>Pendaftaran Online</h1>
+    <p>Isi formulir di bawah untuk mendaftar antrian. Pastikan data yang diisi benar.</p>
+  </div>
+</div>
+
+<section class="section bg-light">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;align-items:start;">
+
+      <!-- Registration Form -->
+      <div class="table-wrap">
+        <div class="table-header">
+          <h3><i class="fas fa-clipboard-list" style="color:var(--clr-primary);margin-right:.5rem;"></i>Form Pendaftaran</h3>
+        </div>
+        <div style="padding:2rem;">
+          <form action="/daftar" method="POST" class="validate-form" id="regForm">
+
+            <!-- Pasien Info (read-only display) -->
+            <div style="background:var(--clr-bg);border-radius:var(--radius-sm);padding:1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;">
+              <div style="width:44px;height:44px;background:linear-gradient(135deg,var(--clr-primary),var(--clr-primary-light));border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex-shrink:0;">
+                <%= user.name.charAt(0).toUpperCase() %>
+              </div>
+              <div>
+                <div style="font-weight:700;"><%= user.name %></div>
+                <div style="font-size:.82rem;color:var(--clr-text-muted);"><%= user.email %></div>
+              </div>
+              <a href="/user/profil" class="btn btn-sm btn-outline" style="margin-left:auto;font-size:.78rem;">Edit Profil</a>
+            </div>
+
+            <div class="form-group">
+              <label>Pilih Dokter *</label>
+              <select name="doctor_id" id="doctor_id" class="form-control" required>
+                <option value="">-- Pilih Dokter --</option>
+                <% doctors.forEach(d => { %>
+                <option value="<%= d.id %>"><%= d.name %> — <%= d.specialty %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Jadwal Praktek *</label>
+              <select name="schedule_id" id="schedule_id" class="form-control" required>
+                <option value="">-- Pilih dokter terlebih dahulu --</option>
+              </select>
+              <div class="form-hint">Jadwal akan muncul setelah memilih dokter.</div>
+            </div>
+
+            <div class="form-group">
+              <label>Tanggal Kunjungan *</label>
+              <input type="date" name="reg_date" id="reg_date" class="form-control" required
+                min="<%= new Date().toISOString().split('T')[0] %>"
+                max="<%= new Date(Date.now() + 30*24*60*60*1000).toISOString().split('T')[0] %>">
+              <div class="form-hint" id="dateHint" style="color:var(--clr-warning);"></div>
+            </div>
+
+            <div class="form-group">
+              <label>Metode Pembayaran *</label>
+              <select name="payment_method" id="payment_method" class="form-control" required onchange="toggleBpjs(this.value)">
+                <option value="umum">Umum / Tunai</option>
+                <option value="bpjs">BPJS Kesehatan</option>
+                <option value="asuransi">Asuransi Swasta</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="bpjsGroup" style="display:none;">
+              <label>Nomor BPJS</label>
+              <input type="text" name="bpjs_number" class="form-control" placeholder="13 digit nomor BPJS" maxlength="13">
+            </div>
+
+            <div class="form-group">
+              <label>Keluhan Utama</label>
+              <textarea name="complaint" class="form-control" rows="4" placeholder="Deskripsikan keluhan atau alasan kunjungan Anda..."></textarea>
+            </div>
+
+            <div style="background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);border-radius:var(--radius-sm);padding:1rem;margin-bottom:1.5rem;font-size:.85rem;color:var(--clr-text-muted);">
+              <i class="fas fa-shield-alt" style="color:var(--clr-success);"></i>
+              <strong>Kebijakan Klinik:</strong> Harap datang 15 menit sebelum jadwal. Nomor antrian akan hangus jika tidak hadir dalam 30 menit setelah dipanggil.
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-lg w-full" style="justify-content:center;">
+              <i class="fas fa-calendar-check"></i> Konfirmasi Pendaftaran
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Info Sidebar -->
+      <div style="display:flex;flex-direction:column;gap:1.5rem;">
+        <div style="background:#fff;border-radius:var(--radius-lg);border:1px solid var(--clr-border);padding:1.5rem;">
+          <h4 style="margin-bottom:1rem;"><i class="fas fa-info-circle" style="color:var(--clr-primary);"></i> Informasi Penting</h4>
+          <% const infos = [
+            {icon:'fas fa-clock',text:'Daftar tersedia H-7 hingga H-1 sebelum kunjungan.'},
+            {icon:'fas fa-id-card',text:'Bawa KTP/KK dan kartu BPJS (jika ada) saat datang.'},
+            {icon:'fas fa-mobile-alt',text:'Tunjukkan nomor antrian ke petugas saat tiba di klinik.'},
+            {icon:'fas fa-ban',text:'Pembatalan harus dilakukan minimal 2 jam sebelumnya.'},
+            {icon:'fas fa-stethoscope',text:'Konsultasi perdana membutuhkan data rekam medis awal.'}
+          ] %>
+          <% infos.forEach(i => { %>
+          <div style="display:flex;gap:.75rem;align-items:flex-start;margin-bottom:.85rem;font-size:.85rem;">
+            <i class="<%=i.icon%>" style="color:var(--clr-primary);width:16px;flex-shrink:0;margin-top:.2rem;"></i>
+            <span style="color:var(--clr-text-muted);"><%=i.text%></span>
+          </div>
+          <% }) %>
+        </div>
+
+        <div style="background:#fff;border-radius:var(--radius-lg);border:1px solid var(--clr-border);padding:1.5rem;">
+          <h4 style="margin-bottom:1rem;"><i class="fas fa-calendar-week" style="color:var(--clr-primary);"></i> Jam Buka Klinik</h4>
+          <% const hours = [{d:'Senin – Jumat',h:'08:00 – 21:00',open:true},{d:'Sabtu',h:'08:00 – 14:00',open:true},{d:'Minggu',h:'Tutup',open:false}] %>
+          <% hours.forEach(h => { %>
+          <div style="display:flex;justify-content:space-between;padding:.5rem 0;border-bottom:1px solid var(--clr-border);font-size:.88rem;">
+            <span><%=h.d%></span>
+            <span style="font-weight:600;color:<%=h.open?'var(--clr-success)':'var(--clr-danger)'%>;"><%=h.h%></span>
+          </div>
+          <% }) %>
+        </div>
+
+        <div style="background:linear-gradient(135deg,var(--clr-primary),var(--clr-primary-light));border-radius:var(--radius-lg);padding:1.5rem;color:#fff;text-align:center;">
+          <i class="fas fa-phone-alt" style="font-size:1.5rem;margin-bottom:.75rem;"></i>
+          <div style="font-weight:700;margin-bottom:.25rem;">Butuh Bantuan?</div>
+          <div style="font-size:.85rem;opacity:.8;margin-bottom:1rem;">Tim kami siap membantu Anda</div>
+          <a href="tel:04111234567" class="btn btn-white btn-sm"><i class="fas fa-phone"></i> (0411) 123-4567</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function toggleBpjs(val) {
+  document.getElementById('bpjsGroup').style.display = val === 'bpjs' ? 'block' : 'none';
+}
+</script>
+
+<%- include('partials/footer') %>

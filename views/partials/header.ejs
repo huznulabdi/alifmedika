@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Klinik Sehat Prima - Layanan kesehatan profesional terpercaya dengan dokter spesialis berpengalaman dan fasilitas modern.">
+  <meta name="keywords" content="klinik kesehatan, dokter, poli umum, kesehatan, antrian online">
+  <meta name="author" content="Klinik Sehat Prima">
+  <meta property="og:title" content="<%= typeof title !== 'undefined' ? title : 'Klinik Sehat Prima' %>">
+  <meta property="og:description" content="Layanan kesehatan profesional dengan dokter spesialis terpercaya">
+  <meta property="og:type" content="website">
+  <title><%= typeof title !== 'undefined' ? title : 'Klinik Utama Alif Medika' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <%- typeof extraCss !== 'undefined' ? extraCss : '' %>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <div class="container">
+    <div class="top-bar-inner">
+      <div class="top-contacts">
+        <span><i class="fas fa-phone-alt"></i> 0821 9129 0092</span>
+        <span><i class="fas fa-envelope"></i> alifmedikautama@gmail.com </span>
+        <span><i class="fas fa-clock"></i> Senin–Jumat: 08.00–17.00</span>
+      </div>
+      <!--<div class="top-actions">
+        <% if (user) { %>
+          <a href="/user/dashboard" class="btn-top"><i class="fas fa-user"></i> <%= user.name.split(' ')[0] %></a>
+          <a href="/auth/logout" class="btn-top btn-top-outline"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+        <% } else { %>
+          <a href="/auth/login" class="btn-top"><i class="fas fa-sign-in-alt"></i> Masuk</a>
+          <a href="/auth/register" class="btn-top btn-top-outline">Daftar</a>
+        <% } %>
+      </div> -->
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="mainNav">
+  <div class="container nav-inner">
+    <a href="/" class="brand">
+      <div class="brand-icon"><i class="fas fa-heartbeat"></i></div>
+      <div class="brand-text">
+        <span class="brand-name">Klinik Utama Alif Medika</span>
+        <span class="brand-sub">Melayani Setulus Hati</span>
+      </div>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-menu" id="navMenu">
+      <li><a href="/" class="<%= currentPath==='/' ? 'active':'' %>">Beranda</a></li>
+      <li><a href="/layanan" class="<%= currentPath==='/layanan' ? 'active':'' %>">Layanan</a></li>
+      <li><a href="/dokter" class="<%= currentPath==='/dokter' ? 'active':'' %>">Dokter</a></li>
+      <li><a href="/artikel" class="<%= currentPath==='/artikel' ? 'active':'' %>">Artikel</a></li>
+      <li><a href="/kontak" class="<%= currentPath==='/kontak' ? 'active':'' %>">Kontak</a></li>
+     <!--<li><a href="/daftar" class="btn-nav-cta">Daftar Online <i class="fas fa-arrow-right"></i></a></li>--> 
+    </ul>
+  </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+<% if (flashSuccess && flashSuccess.length > 0) { %>
+<div class="flash flash-success" id="flashMsg"><i class="fas fa-check-circle"></i> <%= flashSuccess[0] %><button class="flash-close">&times;</button></div>
+<% } %>
+<% if (flashError && flashError.length > 0) { %>
+<div class="flash flash-error" id="flashMsg"><i class="fas fa-exclamation-circle"></i> <%= flashError[0] %><button class="flash-close">&times;</button></div>
+<% } %>
+<% if (flashInfo && flashInfo.length > 0) { %>
+<div class="flash flash-info" id="flashMsg"><i class="fas fa-info-circle"></i> <%= flashInfo[0] %><button class="flash-close">&times;</button></div>
+<% } %>

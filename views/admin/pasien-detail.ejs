@@ -1,0 +1,115 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" style="background:linear-gradient(135deg,#E11D48,#BE123C);">A</div>
+        <div><div class="sidebar-name">Administrator</div><div class="sidebar-role">Admin</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Dashboard</div>
+      <a href="/admin/dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+      <div class="sidebar-section">Manajemen</div>
+      <a href="/admin/pasien" class="active"><i class="fas fa-users"></i> Data Pasien</a>
+      <a href="/admin/dokter"><i class="fas fa-user-md"></i> Data Dokter</a>
+      <a href="/admin/pendaftaran"><i class="fas fa-clipboard-list"></i> Pendaftaran</a>
+      <a href="/admin/antrian"><i class="fas fa-ticket-alt"></i> Antrian</a>
+      <div class="sidebar-section">Konten</div>
+      <a href="/admin/artikel"><i class="fas fa-newspaper"></i> Artikel</a>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <a href="/admin/pasien" class="btn btn-sm" style="background:var(--clr-bg);border:1px solid var(--clr-border);"><i class="fas fa-arrow-left"></i></a>
+        <span class="dash-page-title">Detail Pasien</span>
+      </div>
+    </div>
+    <div class="dash-content">
+      <div style="display:grid;grid-template-columns:1fr 2fr;gap:1.5rem;align-items:start;">
+
+        <!-- Patient Profile Card -->
+        <div class="table-wrap" style="padding:2rem;text-align:center;">
+          <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--clr-primary),var(--clr-primary-light));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;margin:0 auto 1.25rem;font-weight:700;">
+            <%= patient.name.charAt(0).toUpperCase() %>
+          </div>
+          <div style="font-weight:700;font-size:1.1rem;margin-bottom:.25rem;"><%= patient.name %></div>
+          <div style="font-size:.85rem;color:var(--clr-text-muted);margin-bottom:.75rem;"><%= patient.email %></div>
+          <span class="badge-pill badge-success">Pasien Aktif</span>
+
+          <div class="divider"></div>
+
+          <div style="text-align:left;font-size:.85rem;">
+            <% const fields = [
+              {icon:'fas fa-phone', label:'Telepon', val:patient.phone||'-'},
+              {icon:'fas fa-id-card', label:'NIK', val:patient.nik||'-'},
+              {icon:'fas fa-birthday-cake', label:'Tgl Lahir', val:patient.birthdate ? new Date(patient.birthdate).toLocaleDateString('id-ID') : '-'},
+              {icon:'fas fa-venus-mars', label:'Kelamin', val:patient.gender==='L'?'Laki-laki':'Perempuan'},
+              {icon:'fas fa-tint', label:'Gol. Darah', val:patient.blood_type||'-'},
+              {icon:'fas fa-calendar-plus', label:'Bergabung', val:new Date(patient.created_at).toLocaleDateString('id-ID')}
+            ] %>
+            <% fields.forEach(f => { %>
+            <div style="display:flex;gap:.75rem;align-items:flex-start;margin-bottom:.75rem;">
+              <i class="<%=f.icon%>" style="color:var(--clr-primary);width:16px;margin-top:.15rem;flex-shrink:0;"></i>
+              <div>
+                <div style="font-size:.72rem;color:var(--clr-text-muted);text-transform:uppercase;letter-spacing:.04em;"><%=f.label%></div>
+                <div style="font-weight:600;color:var(--clr-text);"><%=f.val%></div>
+              </div>
+            </div>
+            <% }) %>
+            <% if(patient.address) { %>
+            <div style="display:flex;gap:.75rem;align-items:flex-start;">
+              <i class="fas fa-map-marker-alt" style="color:var(--clr-primary);width:16px;margin-top:.15rem;flex-shrink:0;"></i>
+              <div>
+                <div style="font-size:.72rem;color:var(--clr-text-muted);text-transform:uppercase;letter-spacing:.04em;">Alamat</div>
+                <div style="font-weight:600;color:var(--clr-text);"><%= patient.address %></div>
+              </div>
+            </div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Visit Records -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3>Riwayat Kunjungan (<%= records.length %>)</h3>
+          </div>
+          <% if(records.length === 0) { %>
+          <div style="padding:2.5rem;text-align:center;color:var(--clr-text-muted);">
+            <i class="fas fa-history" style="font-size:2rem;opacity:.3;display:block;margin-bottom:.75rem;"></i>
+            Belum ada riwayat kunjungan.
+          </div>
+          <% } else { %>
+          <div style="display:flex;flex-direction:column;gap:0;">
+            <% records.forEach((r, i) => { %>
+            <div style="padding:1.25rem 1.5rem;border-bottom:1px solid var(--clr-border);display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.75rem;">
+              <div style="display:flex;gap:1rem;align-items:flex-start;">
+                <div style="width:40px;height:40px;background:rgba(108,60,225,.1);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:var(--clr-primary);flex-shrink:0;">
+                  <i class="fas fa-stethoscope"></i>
+                </div>
+                <div>
+                  <div style="font-weight:700;font-size:.9rem;"><%= r.doctor_name %></div>
+                  <div style="font-size:.78rem;color:var(--clr-text-muted);"><%= new Date(r.reg_date).toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) %></div>
+                  <% if(r.complaint) { %><div style="font-size:.8rem;margin-top:.3rem;color:var(--clr-text-muted);">Keluhan: <%= r.complaint.slice(0,80) %></div><% } %>
+                  <% if(r.diagnosis) { %><div style="font-size:.8rem;margin-top:.2rem;"><strong>Diagnosis:</strong> <%= r.diagnosis %></div><% } %>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:.75rem;">
+                <% if(r.queue_number) { %><span style="font-weight:800;color:var(--clr-primary);">#<%= r.queue_number %></span><% } %>
+                <% const sm={pending:'warning',confirmed:'info',in_progress:'primary',done:'success',cancelled:'danger'} %>
+                <% const sl={pending:'Pending',confirmed:'Konfirmasi',in_progress:'Proses',done:'Selesai',cancelled:'Batal'} %>
+                <span class="badge-pill badge-<%= sm[r.status]||'info' %>"><%= sl[r.status]||r.status %></span>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<style>@media(max-width:768px){.dash-wrap>main>.dash-content>div{grid-template-columns:1fr!important;}}</style>
+<%- include('../partials/footer') %>

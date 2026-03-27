@@ -1,0 +1,124 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" style="background:linear-gradient(135deg,#E11D48,#BE123C);">A</div>
+        <div><div class="sidebar-name">Administrator</div><div class="sidebar-role">Admin</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Dashboard</div>
+      <a href="/admin/dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+      <div class="sidebar-section">Manajemen</div>
+      <a href="/admin/pasien"><i class="fas fa-users"></i> Data Pasien</a>
+      <a href="/admin/dokter"><i class="fas fa-user-md"></i> Data Dokter</a>
+      <a href="/admin/pendaftaran"><i class="fas fa-clipboard-list"></i> Pendaftaran</a>
+      <a href="/admin/antrian"><i class="fas fa-ticket-alt"></i> Antrian</a>
+      <div class="sidebar-section">Konten</div>
+      <a href="/admin/artikel" class="active"><i class="fas fa-newspaper"></i> Artikel</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <a href="/admin/artikel" class="btn btn-sm" style="background:var(--clr-bg);border:1px solid var(--clr-border);"><i class="fas fa-arrow-left"></i></a>
+        <span class="dash-page-title"><%= article ? 'Edit Artikel' : 'Tulis Artikel Baru' %></span>
+      </div>
+    </div>
+    <div class="dash-content">
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:1.5rem;align-items:start;">
+        <div class="table-wrap">
+          <div class="table-header"><h3>Konten Artikel</h3></div>
+          <div style="padding:1.5rem;">
+            <form action="/admin/artikel/<%= article ? 'edit/'+article.id : 'tambah' %>" method="POST">
+              <div class="form-group">
+                <label>Judul Artikel *</label>
+                <input type="text" name="title" class="form-control" value="<%= article?.title||'' %>" placeholder="Judul menarik..." required>
+              </div>
+              <div class="form-group">
+                <label>Ringkasan (Excerpt)</label>
+                <textarea name="excerpt" class="form-control" rows="2" placeholder="Ringkasan singkat artikel..."><%= article?.excerpt||'' %></textarea>
+              </div>
+              <div class="form-group">
+                <label>Konten Artikel *</label>
+                <div id="editorToolbar" style="border:1px solid var(--clr-border);border-bottom:none;border-radius:var(--radius-sm) var(--radius-sm) 0 0;padding:.5rem;background:var(--clr-bg);display:flex;gap:.25rem;flex-wrap:wrap;">
+                  <button type="button" onclick="execCmd('bold')" class="btn btn-sm" style="background:none;border:1px solid var(--clr-border);width:32px;padding:0;height:28px;" title="Bold"><b>B</b></button>
+                  <button type="button" onclick="execCmd('italic')" class="btn btn-sm" style="background:none;border:1px solid var(--clr-border);width:32px;padding:0;height:28px;" title="Italic"><i>I</i></button>
+                  <button type="button" onclick="execCmd('underline')" class="btn btn-sm" style="background:none;border:1px solid var(--clr-border);width:32px;padding:0;height:28px;" title="Underline"><u>U</u></button>
+                  <button type="button" onclick="execCmd('insertUnorderedList')" class="btn btn-sm" style="background:none;border:1px solid var(--clr-border);padding:0 8px;height:28px;" title="List"><i class="fas fa-list-ul" style="font-size:.7rem;"></i></button>
+                  <button type="button" onclick="execCmd('insertOrderedList')" class="btn btn-sm" style="background:none;border:1px solid var(--clr-border);padding:0 8px;height:28px;" title="Ordered List"><i class="fas fa-list-ol" style="font-size:.7rem;"></i></button>
+                  <select onchange="execCmd('formatBlock',this.value);this.value=''" style="border:1px solid var(--clr-border);border-radius:4px;padding:0 4px;font-size:.78rem;height:28px;">
+                    <option value="">Heading</option>
+                    <option value="h2">H2</option>
+                    <option value="h3">H3</option>
+                    <option value="p">P</option>
+                  </select>
+                </div>
+                <div id="editor" contenteditable="true" style="border:1px solid var(--clr-border);border-radius:0 0 var(--radius-sm) var(--radius-sm);min-height:300px;padding:1rem;font-size:.92rem;line-height:1.8;outline:none;"><%- article?.content||'' %></div>
+                <textarea name="content" id="contentInput" style="display:none;" required></textarea>
+              </div>
+              <button type="submit" onclick="syncContent()" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Artikel</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Sidebar Settings -->
+        <div class="table-wrap">
+          <div class="table-header"><h3>Pengaturan</h3></div>
+          <div style="padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem;">
+            <div class="form-group" style="margin:0;">
+              <label>Kategori</label>
+              <select name="category" form="articleForm" class="form-control">
+                <% ['Umum','Penyakit Dalam','Anak','Kandungan','Jantung','Gizi','Kesehatan Mental'].forEach(c => { %>
+                <option value="<%= c %>" <%= article?.category===c?'selected':'' %>><%= c %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Tags</label>
+              <input type="text" name="tags" class="form-control" value="<%= article?.tags||'' %>" placeholder="kesehatan, tips, dokter">
+              <div class="form-hint">Pisahkan dengan koma</div>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label>Status</label>
+              <select name="status" class="form-control">
+                <option value="draft" <%= article?.status==='draft'?'selected':'' %>>Draft</option>
+                <option value="published" <%= article?.status==='published'?'selected':'' %>>Publish</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+function execCmd(cmd, val) {
+  document.getElementById('editor').focus();
+  document.execCommand(cmd, false, val||null);
+}
+function syncContent() {
+  document.getElementById('contentInput').value = document.getElementById('editor').innerHTML;
+}
+// Sync on form submit
+document.querySelector('form').addEventListener('submit', syncContent);
+
+// Move sidebar form elements inside main form
+window.addEventListener('DOMContentLoaded', () => {
+  const mainForm = document.querySelector('form');
+  const sidebarFields = document.querySelectorAll('[form="articleForm"]');
+  sidebarFields.forEach(f => {
+    f.removeAttribute('form');
+    mainForm.appendChild(f.closest('.form-group'));
+  });
+  // Also move status and tags selects
+  document.querySelectorAll('.table-wrap:last-child select, .table-wrap:last-child input[name]').forEach(el => {
+    el.closest('.form-group') && mainForm.appendChild(el.closest('.form-group'));
+  });
+});
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+<div class="page-hero">
+  <div class="container page-hero-inner">
+    <div class="breadcrumb"><a href="/">Beranda</a><i class="fas fa-chevron-right"></i><span>Artikel</span></div>
+    <h1>Artikel Kesehatan</h1>
+    <p>Edukasi dan informasi kesehatan terpercaya dari tim medis Klinik Utama Alif Medika.</p>
+  </div>
+</div>
+<section class="section">
+  <div class="container">
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:2.5rem;">
+      <a href="/artikel" class="badge-pill <%=!cat?'badge-primary':'badge-info'%>" style="padding:.5rem 1.1rem;font-size:.85rem;cursor:pointer;">Semua</a>
+      <% cats.forEach(c => { %>
+      <a href="/artikel?kategori=<%=encodeURIComponent(c.category)%>" class="badge-pill <%=cat===c.category?'badge-primary':'badge-info'%>" style="padding:.5rem 1.1rem;font-size:.85rem;cursor:pointer;"><%=c.category%></a>
+      <% }) %>
+    </div>
+    <% if(articles.length === 0) { %>
+    <div style="text-align:center;padding:4rem;color:var(--clr-text-muted);">
+      <i class="fas fa-newspaper" style="font-size:3rem;opacity:.2;display:block;margin-bottom:1rem;"></i>
+      <p>Belum ada artikel dalam kategori ini.</p>
+    </div>
+    <% } else { %>
+    <div class="grid-3">
+      <% articles.forEach((a,i) => { %>
+      <div class="article-card reveal" style="animation-delay:<%=i*0.08%>s">
+        <div class="article-img"><i class="fas fa-newspaper article-img-ph"></i></div>
+        <div class="article-body">
+          <div class="article-cat"><%=a.category%></div>
+          <div class="article-title"><a href="/artikel/<%=a.slug%>"><%=a.title%></a></div>
+          <p style="font-size:.85rem;margin-bottom:1rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;"><%=a.excerpt||''%></p>
+          <div class="article-meta">
+            <span><i class="fas fa-user"></i> <%=a.author_name%></span>
+            <span><i class="fas fa-eye"></i> <%=a.views%></span>
+            <span><i class="fas fa-calendar"></i> <%=new Date(a.published_at).toLocaleDateString('id-ID',{day:'numeric',month:'short'})%></span>
+          </div>
+          <a href="/artikel/<%=a.slug%>" class="btn btn-outline btn-sm" style="margin-top:1rem;justify-content:center;width:100%;">Baca Selengkapnya</a>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <% if(total > 1) { %>
+    <div class="pagination">
+      <% for(let p=1;p<=total;p++) { %>
+      <a href="/artikel?page=<%=p%><%=cat?'&kategori='+encodeURIComponent(cat):''%>" class="<%=p===page?'active':''%>"><%=p%></a>
+      <% } %>
+    </div>
+    <% } %>
+    <% } %>
+  </div>
+</section>
+<%- include('partials/footer') %>
+<style>
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+</style>

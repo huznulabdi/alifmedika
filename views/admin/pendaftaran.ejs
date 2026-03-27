@@ -1,0 +1,84 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" style="background:linear-gradient(135deg,#E11D48,#BE123C);">A</div>
+        <div><div class="sidebar-name">Administrator</div><div class="sidebar-role">Admin</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Dashboard</div>
+      <a href="/admin/dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+      <div class="sidebar-section">Manajemen</div>
+      <a href="/admin/pasien"><i class="fas fa-users"></i> Data Pasien</a>
+      <a href="/admin/dokter"><i class="fas fa-user-md"></i> Data Dokter</a>
+      <a href="/admin/pendaftaran" class="active"><i class="fas fa-clipboard-list"></i> Pendaftaran</a>
+      <a href="/admin/antrian"><i class="fas fa-ticket-alt"></i> Antrian</a>
+      <div class="sidebar-section">Konten</div>
+      <a href="/admin/artikel"><i class="fas fa-newspaper"></i> Artikel</a>
+      <a href="/admin/testimoni"><i class="fas fa-star"></i> Testimoni</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <span class="dash-page-title">Manajemen Pendaftaran</span>
+    </div>
+    <div class="dash-content">
+      <!-- Filter -->
+      <div style="display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap;">
+        <% const statuses = [{val:'',label:'Semua'},{val:'pending',label:'Pending'},{val:'confirmed',label:'Terkonfirmasi'},{val:'in_progress',label:'Dalam Proses'},{val:'done',label:'Selesai'},{val:'cancelled',label:'Dibatalkan'}] %>
+        <% statuses.forEach(s => { %>
+        <a href="/admin/pendaftaran<%= s.val?'?status='+s.val:'' %>" class="btn btn-sm <%= status===s.val?'btn-primary':'btn-outline' %>"><%= s.label %></a>
+        <% }) %>
+      </div>
+
+      <div class="table-wrap">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>#</th><th>Pasien</th><th>Dokter</th><th>Tgl Kunjungan</th><th>Antrian</th><th>Pembayaran</th><th>Status</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+            <% registrations.forEach((r, i) => { %>
+            <tr>
+              <td style="font-size:.82rem;color:var(--clr-text-muted);"><%= i+1 %></td>
+              <td style="font-weight:600;font-size:.88rem;"><%= r.patient_name %></td>
+              <td style="font-size:.85rem;"><%= r.doctor_name.split(',')[0] %></td>
+              <td style="font-size:.82rem;"><%= new Date(r.reg_date).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) %></td>
+              <td>
+                <% if(r.queue_number) { %>
+                <span style="font-weight:800;font-size:1rem;color:var(--clr-primary);">#<%= r.queue_number %></span>
+                <% } else { %><span style="color:var(--clr-text-muted);">-</span><% } %>
+              </td>
+              <td><span class="badge-pill badge-info" style="font-size:.72rem;text-transform:uppercase;"><%= r.payment_method %></span></td>
+              <td>
+                <% const sm={pending:'warning',confirmed:'info',in_progress:'primary',done:'success',cancelled:'danger'} %>
+                <% const sl={pending:'Pending',confirmed:'Terkonfirmasi',in_progress:'Dalam Proses',done:'Selesai',cancelled:'Dibatalkan'} %>
+                <span class="badge-pill badge-<%= sm[r.status]||'info' %>"><%= sl[r.status]||r.status %></span>
+              </td>
+              <td>
+                <form action="/admin/pendaftaran/status/<%= r.id %>" method="POST" style="display:flex;gap:.35rem;flex-wrap:wrap;">
+                  <% if(r.status==='pending') { %>
+                  <button type="submit" name="status" value="confirmed" class="btn btn-sm btn-success"><i class="fas fa-check"></i> Konfirmasi</button>
+                  <button type="submit" name="status" value="cancelled" class="btn btn-sm btn-danger" onclick="return confirm('Batalkan pendaftaran ini?')"><i class="fas fa-times"></i></button>
+                  <% } else if(r.status==='confirmed') { %>
+                  <button type="submit" name="status" value="cancelled" class="btn btn-sm btn-danger" onclick="return confirm('Batalkan?')"><i class="fas fa-times"></i></button>
+                  <% } %>
+                </form>
+              </td>
+            </tr>
+            <% }) %>
+            <% if(registrations.length === 0) { %>
+            <tr><td colspan="8" style="text-align:center;padding:2rem;color:var(--clr-text-muted);">Tidak ada data.</td></tr>
+            <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/footer') %>

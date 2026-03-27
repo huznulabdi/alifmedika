@@ -1,0 +1,72 @@
+<%- include('partials/header') %>
+<div class="page-hero">
+  <div class="container page-hero-inner">
+    <div class="breadcrumb"><a href="/">Beranda</a><i class="fas fa-chevron-right"></i><span>Layanan</span></div>
+    <h1>Layanan Medis Kami</h1>
+    <p>Layanan kesehatan komprehensif dengan standar pelayanan terbaik dan dokter-dokter berpengalaman.</p>
+  </div>
+</div>
+<section class="section">
+  <div class="container">
+    <div class="services-grid">
+      <% services.forEach((s,i) => { %>
+      <div class="service-card reveal" style="animation-delay:<%=i*0.08%>s">
+        <div class="service-icon"><i class="<%=s.icon%>"></i></div>
+        <h3><%=s.name%></h3>
+        <p><%=s.description%></p>
+        <% if(s.price_min > 0) { %>
+        <div class="service-price" style="margin-bottom:1rem;">Rp <%=parseInt(s.price_min).toLocaleString('id')%> – Rp <%=parseInt(s.price_max).toLocaleString('id')%></div>
+        <% } %>
+        <a href="https://wa.me/6282191290092" class="btn btn-primary btn-sm" style="justify-content:center;width:100%;">Daftar Sekarang <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-light">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="badge">Keunggulan Kami</div>
+      <h2>Mengapa Pilih <span class="text-primary">Klinik Kami?</span></h2>
+    </div>
+    <div class="grid-3">
+      <% const features = [
+        {icon:'fas fa-award',title:'Akreditasi Nasional',desc:'Klinik kami telah mendapatkan akreditasi tingkat paripurna dari Kementerian Kesehatan RI.'},
+        {icon:'fas fa-user-md',title:'Dokter Spesialis',desc:'Tim dokter spesialis dengan pengalaman rata-rata lebih dari 10 tahun di bidangnya.'},
+        {icon:'fas fa-microscope',title:'Lab Modern',desc:'Peralatan laboratorium digital terkini untuk hasil pemeriksaan yang akurat dan cepat.'},
+        {icon:'fas fa-mobile-alt',title:'Antrian Digital',desc:'Sistem antrian berbasis aplikasi yang memungkinkan Anda mengikuti antrean dari mana saja.'},
+        {icon:'fas fa-id-card',title:'BPJS Accepted',desc:'Menerima pasien dengan kartu BPJS Kesehatan untuk semua poli layanan.'},
+        {icon:'fas fa-clock',title:'Buka 7 Hari',desc:'Poli umum buka setiap hari termasuk Sabtu untuk kemudahan akses layanan kesehatan Anda.'}
+      ] %>
+      <% features.forEach((f,i) => { %>
+      <div style="background:#fff;border-radius:var(--radius-lg);padding:2rem;border:1px solid var(--clr-border);transition:var(--transition);display:flex;gap:1.25rem;align-items:flex-start;" class="reveal" style="animation-delay:<%=i*0.1%>s">
+        <div style="width:52px;height:52px;background:rgba(108,60,225,.1);border-radius:var(--radius-md);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.3rem;color:var(--clr-primary);">
+          <i class="<%=f.icon%>"></i>
+        </div>
+        <div>
+          <h3 style="font-size:1rem;margin-bottom:.5rem;"><%=f.title%></h3>
+          <p style="font-size:.85rem;"><%=f.desc%></p>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container"><div class="cta-inner reveal">
+    <h2>Siap Mendapatkan Pelayanan Terbaik?</h2>
+    <p>Daftar sekarang dan rasakan perbedaan layanan kesehatan profesional kami.</p>
+    <div class="cta-actions">
+      <a href="https://wa.me/6282191290092" class="btn btn-white btn-lg"><i class="fas fa-calendar-plus"></i> Daftar Online</a>
+      <a href="/dokter" class="btn btn-outline-white btn-lg"><i class="fas fa-user-md"></i> Lihat Dokter</a>
+    </div>
+  </div></div>
+</section>
+
+<%- include('partials/footer') %>
+<style>
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .5s,transform .5s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+</style>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="dash-wrap" style="padding-top:0;">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar"><%=user.name.charAt(0).toUpperCase()%></div>
+        <div>
+          <div class="sidebar-name"><%=user.name.split(' ')[0]%></div>
+          <div class="sidebar-role">Pasien</div>
+        </div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Menu Utama</div>
+      <a href="/user/dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      <a href="/daftar"><i class="fas fa-calendar-plus"></i> Daftar Online</a>
+      <a href="/user/antrian"><i class="fas fa-ticket-alt"></i> Status Antrian</a>
+      <a href="/user/riwayat"><i class="fas fa-history"></i> Riwayat Kunjungan</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/user/profil"><i class="fas fa-user-edit"></i> Edit Profil</a>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/" style="color:rgba(255,255,255,.5);font-size:.82rem;display:flex;align-items:center;gap:.5rem;">
+        <i class="fas fa-home"></i> Ke Beranda
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <div style="display:flex;align-items:center;gap:1rem;">
+        <button id="sidebarToggle" style="background:none;border:1px solid var(--clr-border);padding:.4rem .7rem;border-radius:var(--radius-sm);display:none;">
+          <i class="fas fa-bars"></i>
+        </button>
+        <span class="dash-page-title">Dashboard</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <div id="notifBell" style="position:relative;cursor:pointer;padding:.5rem;">
+          <i class="fas fa-bell" style="color:var(--clr-text-muted);font-size:1.1rem;"></i>
+          <% if(unread > 0) { %>
+          <span class="notif-badge" style="position:absolute;top:2px;right:2px;min-width:17px;height:17px;background:var(--clr-danger);color:#fff;border-radius:50%;font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px;"><%=unread%></span>
+          <% } %>
+        </div>
+        <a href="/daftar" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Daftar Baru</a>
+      </div>
+    </div>
+
+    <div class="dash-content">
+      <!-- Flash -->
+      <% if(flashSuccess && flashSuccess.length > 0) { %>
+      <div class="alert alert-success alert-auto-hide"><i class="fas fa-check-circle"></i> <%=flashSuccess[0]%></div>
+      <% } %>
+
+      <!-- Welcome Banner -->
+      <div style="background:linear-gradient(135deg,var(--clr-primary),var(--clr-primary-light));border-radius:var(--radius-lg);padding:2rem 2.5rem;color:#fff;margin-bottom:2rem;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem;">
+        <div style="position:absolute;right:-40px;top:-40px;width:180px;height:180px;background:rgba(255,255,255,.06);border-radius:50%;pointer-events:none;"></div>
+        <div>
+          <h2 style="color:#fff;font-size:1.5rem;margin-bottom:.4rem;">Halo, <%=user.name.split(' ')[0]%>! 👋</h2>
+          <p style="color:rgba(255,255,255,.75);margin:0;font-size:.92rem;">Selamat datang di portal pasien Klinik Utama Alif Medika.</p>
+        </div>
+        <a href="/daftar" class="btn btn-white" style="flex-shrink:0;"><i class="fas fa-calendar-plus"></i> Daftar Kunjungan</a>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="stats-cards">
+        <div class="stat-card">
+          <div class="stat-card-info">
+            <h3><%=registrations.length%></h3>
+            <p>Total Pendaftaran</p>
+          </div>
+          <div class="stat-card-icon purple"><i class="fas fa-clipboard-list"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-info">
+            <h3><%=registrations.filter(r=>r.status==='done').length%></h3>
+            <p>Kunjungan Selesai</p>
+          </div>
+          <div class="stat-card-icon green"><i class="fas fa-check-circle"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-info">
+            <h3><%=registrations.filter(r=>['waiting','called','in_progress'].includes(r.queue_status)).length%></h3>
+            <p>Antrian Aktif</p>
+          </div>
+          <div class="stat-card-icon blue"><i class="fas fa-ticket-alt"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-info">
+            <h3><%=unread%></h3>
+            <p>Notifikasi Baru</p>
+          </div>
+          <div class="stat-card-icon orange"><i class="fas fa-bell"></i></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;margin-top:2rem;">
+        <!-- Registrations Table -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3><i class="fas fa-calendar-alt" style="color:var(--clr-primary);margin-right:.5rem;"></i>Pendaftaran Terbaru</h3>
+            <a href="/user/riwayat" class="btn btn-outline btn-sm">Lihat Semua</a>
+          </div>
+          <% if(registrations.length === 0) { %>
+          <div style="padding:3rem;text-align:center;">
+            <i class="fas fa-calendar-times" style="font-size:3rem;color:var(--clr-primary);opacity:.2;display:block;margin-bottom:1rem;"></i>
+            <p style="font-size:.9rem;">Belum ada pendaftaran</p>
+            <a href="/daftar" class="btn btn-primary btn-sm" style="margin-top:.75rem;">Daftar Sekarang</a>
+          </div>
+          <% } else { %>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr><th>Dokter & Spesialis</th><th>Tanggal</th><th>No. Antrian</th><th>Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody>
+                <% registrations.forEach(r => {
+                  const statusMap={pending:'warning',confirmed:'info',in_progress:'primary',done:'success',cancelled:'danger'};
+                  const statusLbl={pending:'Menunggu',confirmed:'Dikonfirmasi',in_progress:'Berlangsung',done:'Selesai',cancelled:'Dibatalkan'};
+                %>
+                <tr>
+                  <td>
+                    <div style="font-weight:600;font-size:.85rem;"><%=r.doctor_name%></div>
+                    <div style="font-size:.75rem;color:var(--clr-text-muted);"><%=r.specialty%></div>
+                  </td>
+                  <td style="font-size:.85rem;white-space:nowrap;"><%=new Date(r.reg_date).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})%></td>
+                  <td style="text-align:center;">
+                    <% if(r.queue_number) { %>
+                    <span style="font-weight:800;font-size:1.2rem;color:var(--clr-primary);"><%=r.queue_number%></span>
+                    <% } else { %><span style="color:var(--clr-text-muted);">—</span><% } %>
+                  </td>
+                  <td><span class="badge-pill badge-<%=statusMap[r.status]||'info'%>"><%=statusLbl[r.status]||r.status%></span></td>
+                  <td>
+                    <% if(r.status === 'confirmed') { %>
+                    <form method="POST" action="/user/batal/<%=r.id%>" onsubmit="return confirm('Batalkan pendaftaran ini?')">
+                      <button type="submit" class="btn btn-danger btn-sm">Batal</button>
+                    </form>
+                    <% } %>
+                  </td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% } %>
+        </div>
+
+        <!-- Notifications -->
+        <div class="table-wrap">
+          <div class="table-header">
+            <h3><i class="fas fa-bell" style="color:var(--clr-primary);margin-right:.5rem;"></i>Notifikasi</h3>
+          </div>
+          <div style="max-height:400px;overflow-y:auto;padding:.75rem;">
+            <% if(notifications.length === 0) { %>
+            <div style="padding:2rem;text-align:center;color:var(--clr-text-muted);">
+              <i class="fas fa-bell-slash" style="font-size:2rem;opacity:.3;display:block;margin-bottom:.75rem;"></i>
+              <span style="font-size:.88rem;">Belum ada notifikasi</span>
+            </div>
+            <% } %>
+            <% notifications.forEach(n => {
+              const iconMap={success:'fa-check',warning:'fa-exclamation',danger:'fa-times',info:'fa-info'};
+              const colorMap={success:'var(--clr-success)',warning:'var(--clr-warning)',danger:'var(--clr-danger)',info:'var(--clr-primary)'};
+            %>
+            <div style="padding:.85rem;border-radius:var(--radius-sm);margin-bottom:.5rem;background:<%=n.is_read?'transparent':'rgba(108,60,225,.04)'%>;border:1px solid <%=n.is_read?'var(--clr-border)':'rgba(108,60,225,.18)'%>;display:flex;gap:.75rem;">
+              <div style="width:32px;height:32px;border-radius:50%;background:<%=n.type==='success'?'rgba(16,185,129,.12)':n.type==='warning'?'rgba(245,158,11,.12)':n.type==='danger'?'rgba(239,68,68,.12)':'rgba(108,60,225,.12)'%>;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;">
+                <i class="fas <%=iconMap[n.type]||'fa-info'%>" style="font-size:.65rem;color:<%=colorMap[n.type]%>;"></i>
+              </div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:700;font-size:.82rem;color:var(--clr-text);"><%=n.title%></div>
+                <div style="font-size:.78rem;color:var(--clr-text-muted);margin-top:.2rem;line-height:1.5;"><%=n.message%></div>
+                <div style="font-size:.72rem;color:var(--clr-text-muted);margin-top:.3rem;"><%=new Date(n.created_at).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})%></div>
+              </div>
+              <% if(!n.is_read) { %><div style="width:8px;height:8px;background:var(--clr-primary);border-radius:50%;flex-shrink:0;margin-top:5px;"></div><% } %>
+            </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="/js/main.js"></script>
+<style>
+  @media(max-width:768px){
+    #sidebarToggle{display:block!important;}
+    .dash-main{margin-left:0!important;}
+    .stats-cards{grid-template-columns:1fr 1fr;}
+    div[style*="grid-template-columns:1.4fr"]{grid-template-columns:1fr!important;}
+  }
+</style>
+</body>
+</html>

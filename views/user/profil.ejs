@@ -1,0 +1,125 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+        <div><div class="sidebar-name"><%= user.name.split(' ')[0] %></div><div class="sidebar-role">Pasien</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Menu Utama</div>
+      <a href="/user/dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+      <a href="/daftar"><i class="fas fa-calendar-plus"></i> Daftar Online</a>
+      <a href="/user/antrian"><i class="fas fa-ticket-alt"></i> Status Antrian</a>
+      <a href="/user/riwayat"><i class="fas fa-history"></i> Riwayat Kunjungan</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/user/profil" class="active"><i class="fas fa-user-edit"></i> Edit Profil</a>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <span class="dash-page-title">Edit Profil</span>
+    </div>
+    <div class="dash-content">
+      <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:1.5rem;align-items:start;">
+        <!-- Avatar Card -->
+        <div class="table-wrap" style="padding:2rem;text-align:center;">
+          <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--clr-primary),var(--clr-primary-light));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:#fff;margin:0 auto 1.25rem;font-weight:700;">
+            <%= user.name.charAt(0).toUpperCase() %>
+          </div>
+          <div style="font-weight:700;font-size:1.05rem;margin-bottom:.25rem;"><%= user.name %></div>
+          <div style="font-size:.85rem;color:var(--clr-text-muted);margin-bottom:.5rem;"><%= user.email %></div>
+          <span class="badge-pill badge-primary">Pasien</span>
+          <div class="divider"></div>
+          <div style="font-size:.82rem;color:var(--clr-text-muted);text-align:left;">
+            <div style="margin-bottom:.5rem;"><i class="fas fa-calendar" style="width:16px;color:var(--clr-primary);"></i> Bergabung: <%= new Date(user.created_at).toLocaleDateString('id-ID', {day:'numeric',month:'long',year:'numeric'}) %></div>
+            <% if(user.phone) { %><div><i class="fas fa-phone" style="width:16px;color:var(--clr-primary);"></i> <%= user.phone %></div><% } %>
+          </div>
+        </div>
+
+        <!-- Forms -->
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+          <!-- Profile Form -->
+          <div class="table-wrap">
+            <div class="table-header"><h3>Data Pribadi</h3></div>
+            <div style="padding:1.5rem;">
+              <form action="/user/profil" method="POST" class="validate-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Nama Lengkap *</label>
+                    <input type="text" name="name" class="form-control" value="<%= user.name %>" required>
+                  </div>
+                  <div class="form-group">
+                    <label>No. Telepon</label>
+                    <input type="tel" name="phone" class="form-control" value="<%= user.phone||'' %>">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>NIK</label>
+                    <input type="text" name="nik" class="form-control" value="<%= user.nik||'' %>" maxlength="16" placeholder="16 digit NIK">
+                  </div>
+                  <div class="form-group">
+                    <label>Tanggal Lahir</label>
+                    <input type="date" name="birthdate" class="form-control" value="<%= user.birthdate ? new Date(user.birthdate).toISOString().split('T')[0] : '' %>">
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Jenis Kelamin</label>
+                    <select name="gender" class="form-control">
+                      <option value="L" <%= user.gender==='L'?'selected':'' %>>Laki-laki</option>
+                      <option value="P" <%= user.gender==='P'?'selected':'' %>>Perempuan</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Golongan Darah</label>
+                    <select name="blood_type" class="form-control">
+                      <option value="">-- Pilih --</option>
+                      <% ['A','B','AB','O'].forEach(bt => { %>
+                      <option value="<%= bt %>" <%= user.blood_type===bt?'selected':'' %>><%= bt %></option>
+                      <% }) %>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Alamat</label>
+                  <textarea name="address" class="form-control" rows="3" placeholder="Alamat lengkap..."><%= user.address||'' %></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Perubahan</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Change Password -->
+          <div class="table-wrap">
+            <div class="table-header"><h3>Ganti Password</h3></div>
+            <div style="padding:1.5rem;">
+              <form action="/user/ganti-password" method="POST">
+                <div class="form-group">
+                  <label>Password Lama *</label>
+                  <input type="password" name="old_password" class="form-control" placeholder="Password saat ini" required>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Password Baru *</label>
+                    <input type="password" name="new_password" class="form-control" placeholder="Min. 6 karakter" required minlength="6">
+                  </div>
+                  <div class="form-group">
+                    <label>Konfirmasi *</label>
+                    <input type="password" name="confirm_password" class="form-control" placeholder="Ulangi password baru" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-outline"><i class="fas fa-key"></i> Ubah Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<style>@media(max-width:768px){.dash-wrap>main>.dash-content>div{grid-template-columns:1fr!important;}}</style>
+<%- include('../partials/footer') %>

@@ -1,0 +1,115 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" style="background:linear-gradient(135deg,#E11D48,#BE123C);">A</div>
+        <div><div class="sidebar-name">Administrator</div><div class="sidebar-role">Admin</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Dashboard</div>
+      <a href="/admin/dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+      <a href="/admin/statistik"><i class="fas fa-chart-bar"></i> Statistik</a>
+      <div class="sidebar-section">Manajemen</div>
+      <a href="/admin/pasien"><i class="fas fa-users"></i> Data Pasien</a>
+      <a href="/admin/dokter"><i class="fas fa-user-md"></i> Data Dokter</a>
+      <a href="/admin/pendaftaran"><i class="fas fa-clipboard-list"></i> Pendaftaran</a>
+      <a href="/admin/antrian" class="active"><i class="fas fa-ticket-alt"></i> Antrian Hari Ini</a>
+      <div class="sidebar-section">Konten</div>
+      <a href="/admin/artikel"><i class="fas fa-newspaper"></i> Artikel</a>
+      <a href="/admin/testimoni"><i class="fas fa-star"></i> Testimoni</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <span class="dash-page-title">Manajemen Antrian</span>
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        <span id="liveIndicator" style="display:flex;align-items:center;gap:.4rem;font-size:.8rem;color:var(--clr-success);">
+          <span style="width:8px;height:8px;background:var(--clr-success);border-radius:50%;animation:pulse-dot 1.5s infinite;"></span>Realtime
+        </span>
+        <button onclick="location.reload()" class="btn btn-sm btn-outline"><i class="fas fa-sync"></i> Refresh</button>
+      </div>
+    </div>
+    <div class="dash-content">
+
+      <!-- Date Filter -->
+      <div style="background:#fff;border-radius:var(--radius-md);border:1px solid var(--clr-border);padding:1rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <label style="font-weight:600;font-size:.9rem;margin:0;">Tanggal:</label>
+        <input type="date" id="dateFilter" value="<%= date %>" class="form-control" style="width:auto;" onchange="window.location='/admin/antrian?date='+this.value">
+        <span style="font-size:.85rem;color:var(--clr-text-muted);">Total: <strong><%= queues.length %></strong> antrian</span>
+        <div style="margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap;">
+          <% const statusGroups = [{key:'waiting',label:'Menunggu',cls:'warning'},{key:'called',label:'Dipanggil',cls:'info'},{key:'in_progress',label:'Diperiksa',cls:'primary'},{key:'done',label:'Selesai',cls:'success'}] %>
+          <% statusGroups.forEach(sg => { %>
+          <span class="badge-pill badge-<%= sg.cls %>"><%= sg.label %>: <strong><%= queues.filter(q=>q.status===sg.key).length %></strong></span>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Queue Board -->
+      <% if(queues.length === 0) { %>
+      <div style="background:#fff;border-radius:var(--radius-lg);border:1px solid var(--clr-border);padding:4rem;text-align:center;color:var(--clr-text-muted);">
+        <i class="fas fa-ticket-alt" style="font-size:3rem;opacity:.2;display:block;margin-bottom:1rem;"></i>
+        <h3 style="color:var(--clr-text);margin-bottom:.5rem;">Tidak Ada Antrian</h3>
+        <p>Tidak ada antrian pada tanggal yang dipilih.</p>
+      </div>
+      <% } else { %>
+
+      <!-- Calling Board (visual display) -->
+      <div style="background:linear-gradient(135deg,var(--clr-primary),var(--clr-primary-dark));border-radius:var(--radius-lg);padding:2rem;color:#fff;text-align:center;margin-bottom:1.5rem;">
+        <div style="font-size:.85rem;opacity:.7;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem;">Sedang Dipanggil</div>
+        <% const active = queues.filter(q=>q.status==='called'||q.status==='in_progress') %>
+        <% if(active.length > 0) { %>
+        <div style="font-size:4rem;font-weight:900;font-family:var(--font-display);">#<%= active[0].queue_number %></div>
+        <div style="font-size:1.1rem;opacity:.85;"><%= active[0].patient_name %></div>
+        <div style="font-size:.9rem;opacity:.7;"><%= active[0].doctor_name.split(',')[0] %> — <%= active[0].room %></div>
+        <% } else { %>
+        <div style="font-size:2rem;opacity:.4;font-weight:600;">— Kosong —</div>
+        <% } %>
+      </div>
+
+      <!-- Queue Cards Grid -->
+      <div class="queue-board" id="queueBoard">
+        <% queues.forEach(q => { %>
+        <div class="queue-card <%= q.status %>" id="qcard-<%= q.id %>">
+          <span class="queue-number">#<%= q.queue_number %></span>
+          <div class="queue-patient"><%= q.patient_name %></div>
+          <div class="queue-room"><%= q.doctor_name.split(',')[0] %></div>
+          <div style="font-size:.75rem;color:var(--clr-text-muted);margin-bottom:.75rem;"><%= q.room %> · <%= q.payment_method?.toUpperCase() %></div>
+          <% const sm={waiting:'warning',called:'info',in_progress:'primary',done:'success',skip:'danger'} %>
+          <% const sl={waiting:'Menunggu',called:'Dipanggil',in_progress:'Diperiksa',done:'Selesai',skip:'Skip'} %>
+          <span class="badge-pill badge-<%= sm[q.status]||'info' %>" style="font-size:.75rem;"><%= sl[q.status]||q.status %></span>
+          <div style="display:flex;flex-direction:column;gap:.4rem;margin-top:.75rem;">
+            <% if(q.status==='waiting') { %>
+            <button class="btn btn-primary btn-sm" data-queue-action="called" data-queue-id="<%= q.id %>" style="justify-content:center;">
+              <i class="fas fa-bullhorn"></i> Panggil
+            </button>
+            <% } else if(q.status==='called') { %>
+            <button class="btn btn-success btn-sm" data-queue-action="in_progress" data-queue-id="<%= q.id %>" style="justify-content:center;">
+              <i class="fas fa-stethoscope"></i> Periksa
+            </button>
+            <% } else if(q.status==='in_progress') { %>
+            <button class="btn btn-success btn-sm" data-queue-action="done" data-queue-id="<%= q.id %>" style="justify-content:center;">
+              <i class="fas fa-check"></i> Selesai
+            </button>
+            <% } %>
+            <% if(q.status!=='done'&&q.status!=='skip') { %>
+            <button class="btn btn-sm" data-queue-action="skip" data-queue-id="<%= q.id %>" style="justify-content:center;background:var(--clr-bg);border:1px solid var(--clr-border);font-size:.75rem;">
+              <i class="fas fa-forward"></i> Skip
+            </button>
+            <% } %>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+  </main>
+</div>
+<script>
+// Auto-refresh every 15s
+setInterval(() => location.reload(), 15000);
+</script>
+<%- include('../partials/footer') %>

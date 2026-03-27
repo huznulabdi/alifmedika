@@ -1,0 +1,70 @@
+<%- include('../partials/header') %>
+<div class="dash-wrap">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" style="background:linear-gradient(135deg,#E11D48,#BE123C);">A</div>
+        <div><div class="sidebar-name">Administrator</div><div class="sidebar-role">Admin</div></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">Dashboard</div>
+      <a href="/admin/dashboard"><i class="fas fa-th-large"></i> Dashboard</a>
+      <div class="sidebar-section">Manajemen</div>
+      <a href="/admin/pasien"><i class="fas fa-users"></i> Data Pasien</a>
+      <a href="/admin/dokter"><i class="fas fa-user-md"></i> Data Dokter</a>
+      <a href="/admin/pendaftaran"><i class="fas fa-clipboard-list"></i> Pendaftaran</a>
+      <a href="/admin/antrian"><i class="fas fa-ticket-alt"></i> Antrian</a>
+      <div class="sidebar-section">Konten</div>
+      <a href="/admin/artikel"><i class="fas fa-newspaper"></i> Artikel</a>
+      <a href="/admin/testimoni" class="active"><i class="fas fa-star"></i> Testimoni</a>
+      <div class="sidebar-section">Akun</div>
+      <a href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Keluar</a>
+    </nav>
+  </aside>
+  <main class="dash-main">
+    <div class="dash-topbar">
+      <span class="dash-page-title">Manajemen Testimoni</span>
+      <span class="badge-pill badge-warning" style="font-size:.8rem;"><%= testimonials.filter(t=>!t.is_approved).length %> menunggu approval</span>
+    </div>
+    <div class="dash-content">
+      <div class="table-wrap">
+        <div style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Nama</th><th>Pesan</th><th>Rating</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody>
+            <% testimonials.forEach(t => { %>
+            <tr style="<%= !t.is_approved?'background:rgba(245,158,11,.04)':'' %>">
+              <td>
+                <div style="font-weight:600;font-size:.88rem;"><%= t.name %></div>
+                <div style="font-size:.75rem;color:var(--clr-text-muted);"><%= new Date(t.created_at).toLocaleDateString('id-ID') %></div>
+              </td>
+              <td style="font-size:.85rem;max-width:300px;"><%= t.message.slice(0,120) %><%= t.message.length>120?'...':'' %></td>
+              <td><span style="color:#F59E0B;font-size:.9rem;"><% for(let i=0;i<t.rating;i++){%>★<%}%></span></td>
+              <td>
+                <span class="badge-pill badge-<%= t.is_approved?'success':'warning' %>">
+                  <%= t.is_approved?'Disetujui':'Menunggu' %>
+                </span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <% if(!t.is_approved) { %>
+                  <form action="/admin/testimoni/approve/<%= t.id %>" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-check"></i> Setujui</button>
+                  </form>
+                  <% } %>
+                  <form action="/admin/testimoni/hapus/<%= t.id %>" method="POST" onsubmit="return confirm('Hapus testimoni ini?')" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<%- include('../partials/footer') %>
