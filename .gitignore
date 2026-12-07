@@ -1,0 +1,4 @@
+# Environment / rahasia
+.env
+.env.*
+!.env.example
